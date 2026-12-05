@@ -4,6 +4,23 @@ Le workflow **DNS failover (web only)** s'exécute sur GitHub Actions, sans dép
 de l'ordinateur de l'administrateur. Il peut désactiver le proxy Cloudflare du site
 pour rétablir l'accès direct à GitHub Pages. Il ne change pas les serveurs de noms.
 
+## Mode retenu : DNS only (décembre 2026)
+
+Depuis le 5 décembre 2026, les neuf enregistrements web restent en **DNS only**
+(nuage gris), de façon permanente. Avec le proxy actif, GitHub Pages ne voyait plus
+ses propres IP derrière le domaine et ne pouvait pas renouveler son certificat
+Let's Encrypt. Le certificat a expiré le 3 décembre 2026, et Cloudflare, en
+SSL **Full (strict)**, a répondu par une erreur 526.
+
+- Ne pas réactiver le proxy sur `drava.click` ni `www` : le renouvellement automatique
+  du certificat GitHub (tous les 90 jours environ) échouerait de nouveau.
+- Le Worker de paiement est servi par `*.workers.dev` et ne dépend pas de ce proxy.
+- Dans GitHub, **Settings → Pages** doit afficher un certificat valide et
+  **Enforce HTTPS** coché. Si le certificat est bloqué, retirer puis remettre le
+  domaine personnalisé pour relancer l'émission.
+- Ce workflow n'a plus rien à basculer : il s'arrête avec `already_dns_only`. On peut
+  mettre `DNS_FAILOVER_ENABLED` à `false` pour éviter des exécutions inutiles.
+
 ## Périmètre strict
 
 Le script ne peut modifier que `proxied: false` pour les neuf enregistrements
